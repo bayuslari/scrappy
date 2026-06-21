@@ -22,6 +22,7 @@ export interface Job {
   tech_score: number;
   tech_hits: string | null;
   sponsorship_likelihood: SponsorLikelihood;
+  posted_by_recruiter: boolean;
   date_posted: string | null;
   date_scraped: string;
   status: JobStatus;

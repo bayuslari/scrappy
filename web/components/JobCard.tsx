@@ -78,6 +78,11 @@ export default function JobCard({ job }: { job: Job }) {
             <div className="flex shrink-0 flex-col items-end gap-1">
               <SponsorBadge value={job.sponsorship_likelihood} />
               <StatusBadge value={job.status} />
+              {job.posted_by_recruiter && (
+                <Badge variant="violet" title="Recruiter / talent-acquisition handled">
+                  🧑‍💼 Recruiter
+                </Badge>
+              )}
             </div>
           </div>
 

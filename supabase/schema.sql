@@ -24,6 +24,7 @@ create table if not exists public.jobs (
     tech_score              int4 default 0,                      -- 0..10, computed by scraper
     tech_hits               text,                                -- matched keywords (comma separated)
     sponsorship_likelihood  text default 'unknown',              -- likely | weak | unknown | no
+    posted_by_recruiter     boolean not null default false,      -- recruiter / talent-acquisition handled
     date_posted             date,
     date_scraped            timestamptz not null default now(),
     status                  text not null default 'new',         -- new | interested | applied | rejected | skip
@@ -44,6 +45,7 @@ create index if not exists jobs_sponsorship_idx            on public.jobs (spons
 create index if not exists jobs_status_idx                 on public.jobs (status);
 create index if not exists jobs_tech_score_idx             on public.jobs (tech_score desc);
 create index if not exists jobs_date_posted_idx            on public.jobs (date_posted desc);
+create index if not exists jobs_recruiter_idx              on public.jobs (posted_by_recruiter) where posted_by_recruiter;
 
 -- ----------------------------------------------------------------------------
 -- Row Level Security
