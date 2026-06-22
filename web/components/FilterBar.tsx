@@ -55,6 +55,7 @@ export default function FilterBar({ countries }: { countries: string[] }) {
 
   const remote = params.get("remote") === "yes";
   const relocation = params.get("relocation") === "yes";
+  const recruiter = params.get("recruiter") === "yes";
 
   return (
     <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
@@ -160,6 +161,17 @@ export default function FilterBar({ countries }: { countries: string[] }) {
         className="w-full sm:w-auto"
       >
         ✈️ Relocation
+      </Button>
+
+      <Button
+        type="button"
+        size="sm"
+        variant={recruiter ? "default" : "outline"}
+        aria-pressed={recruiter}
+        onClick={() => update("recruiter", recruiter ? "" : "yes")}
+        className="w-full sm:w-auto"
+      >
+        🧑‍💼 Recruiter
       </Button>
 
       <Select

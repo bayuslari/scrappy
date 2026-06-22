@@ -1,0 +1,7 @@
+# Dependencies for the standalone SEEK scraper (separate workflow).
+# Kept apart from requirements.txt so the main scraper never installs the
+# heavier browser stack Scrapling needs.
+scrapling
+beautifulsoup4
+supabase
+python-dotenv

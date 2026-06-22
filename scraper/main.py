@@ -31,7 +31,7 @@ except ImportError:
 
 from config import SEARCH_QUERIES, COUNTRIES, REMOTE_BOARDS
 from sources.adzuna import scrape_adzuna, is_configured as adzuna_configured
-from sources.jobspy_scraper import scrape_jobspy, scrape_seek
+from sources.jobspy_scraper import scrape_jobspy
 from sources.remoteok import scrape_remoteok
 from sources.remotive import scrape_remotive
 from sources.himalayas import scrape_himalayas
@@ -70,9 +70,8 @@ def collect_country(code: str, cfg: dict) -> list[dict]:
                 jobspy_country=cfg["jobspy_country"],
             )
 
-        # SEEK (AU only).
-        if cfg.get("seek"):
-            raw += scrape_seek(query=query, location="Adelaide SA", country=code)
+        # SEEK now runs in its own workflow (seek_main.py + Scrapling), kept
+        # separate so its browser stack can't affect this pipeline.
 
     return raw
 

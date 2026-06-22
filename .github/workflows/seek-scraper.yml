@@ -1,0 +1,35 @@
+name: SEEK Scraper
+
+# Runs separately from the main "Job Scraper" workflow so any Scrapling/browser
+# issue here never affects the primary pipeline. Offset 30 min from the main run.
+on:
+  schedule:
+    - cron: '30 */12 * * *'
+  workflow_dispatch: {}
+
+jobs:
+  seek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: scraper/requirements-seek.txt
+
+      - name: Install dependencies
+        run: |
+          pip install -r scraper/requirements-seek.txt
+          # Fetch the stealth browser Scrapling needs (best-effort).
+          scrapling install || python -m camoufox fetch || true
+
+      - name: Run SEEK scraper
+        working-directory: scraper
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python seek_main.py

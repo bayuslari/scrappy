@@ -12,6 +12,7 @@ export type JobFilters = {
   hasSalary?: string;
   remote?: string;
   relocation?: string;
+  recruiter?: string;
   q?: string;
   sort?: string;
 };
@@ -24,6 +25,7 @@ const FILTER_KEYS: (keyof JobFilters)[] = [
   "hasSalary",
   "remote",
   "relocation",
+  "recruiter",
   "q",
   "sort",
 ];
@@ -76,6 +78,8 @@ export function buildJobsQuery(
     query = query.or("location.ilike.%remote%,title.ilike.%remote%");
   // Relocation: mentioned in the job description.
   if (f.relocation === "yes") query = query.ilike("description", "%relocation%");
+  // Recruiter / talent-acquisition handled (flagged by the scraper).
+  if (f.recruiter === "yes") query = query.eq("posted_by_recruiter", true);
   if (f.q) {
     const q = f.q.replace(/[%,]/g, " ");
     query = query.or(`title.ilike.%${q}%,company.ilike.%${q}%`);

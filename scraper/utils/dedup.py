@@ -5,7 +5,7 @@ dedup; this module dedups within a single run and applies scoring so every
 row matches the `jobs` table shape before upsert.
 """
 
-from utils.scoring import score_text
+from utils.scoring import score_text, detect_recruiter
 
 
 def _str(v) -> str:
@@ -31,6 +31,7 @@ _ALLOWED = {
     "source", "external_id", "title", "company", "location", "country",
     "description", "url", "salary_min", "salary_max", "salary_currency",
     "tech_score", "tech_hits", "sponsorship_likelihood", "date_posted",
+    "posted_by_recruiter",
 }
 
 
@@ -46,6 +47,8 @@ def enrich(job: dict, extra_skills: list[str] | None = None) -> dict:
     """Add scoring fields, sanitize text values, and trim to the DB schema."""
     text = f"{_str(job.get('description'))} {_str(job.get('title'))}"
     scored = {**job, **score_text(text, extra_skills=extra_skills)}
+    # Recruiter / talent-acquisition funnel flag (bool, not a text column).
+    scored["posted_by_recruiter"] = detect_recruiter(text, _str(job.get("company")))
 
     # Coerce every text column to a clean string (NaN/None → "").
     for field in _TEXT_FIELDS:

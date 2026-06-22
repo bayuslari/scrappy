@@ -66,6 +66,49 @@ TECH_KEYWORDS = [
 
 TECH_SCORE_CAP = 10
 
+# ── Recruiter / Talent-Acquisition funnel ─────────────────────────────────────
+# Heuristic proxy for "a tech recruiter / talent-acquisition person is handling
+# this" — these roles tend to be more responsive than auto-posted listings.
+# We can't read the LinkedIn poster's title (JobSpy doesn't expose it), so we
+# infer from description language + known recruiting/staffing agency names.
+RECRUITER_SIGNALS = [
+    r"talent acquisition",
+    r"talent partner",
+    r"talent advisor",
+    r"\brecruiter\b",
+    r"recruitment (consultant|partner|specialist|advisor|team)",
+    r"\bheadhunter\b",
+    r"executive search",
+    r"sourcing (specialist|partner|manager)",
+    r"(reach out|get in touch|connect) (to|with) (me|us|our team)",
+    r"feel free to (reach|connect|contact|message) me",
+    r"\bdm me\b",
+    r"message me (directly|on linkedin)",
+    r"contact me (directly|at|on)",
+]
+
+# Known tech / general staffing agencies (matched against the company name).
+RECRUITER_AGENCIES = [
+    "hays", "robert half", "michael page", "pagegroup", "page personnel",
+    "randstad", "adecco", "hudson", "robert walters", "harvey nash",
+    "nigel frank", "tiro partners", "talent international", "aquent",
+    "understanding recruitment", "trust in soda", "oho group", "opus recruitment",
+    "x4 group", "lorien", "sthree", "computer futures", "huxley",
+    "frank recruitment", "la fosse", "salt", "austin fraser", "motion recruitment",
+    "jobot", "cybercoders", "insight global", "teksystems", "reed",
+    "recruitment", "recruiters", "staffing", "talent solutions",
+]
+
+
+def detect_recruiter(text: str, company: str = "") -> bool:
+    """True if the listing looks recruiter / talent-acquisition handled."""
+    t = (text or "").lower()
+    c = (company or "").lower()
+    if any(a in c for a in RECRUITER_AGENCIES):
+        return True
+    return any(re.search(p, t, re.I) for p in RECRUITER_SIGNALS)
+
+
 # Map internal labels to the DB enum.
 _LABELS = {
     "likely": "likely",
