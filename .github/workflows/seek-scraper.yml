@@ -22,10 +22,7 @@ jobs:
           cache-dependency-path: scraper/requirements-seek.txt
 
       - name: Install dependencies
-        run: |
-          pip install -r scraper/requirements-seek.txt
-          # Fetch the stealth browser Scrapling needs (best-effort).
-          scrapling install || python -m camoufox fetch || true
+        run: pip install -r scraper/requirements-seek.txt
 
       - name: Run SEEK scraper
         working-directory: scraper

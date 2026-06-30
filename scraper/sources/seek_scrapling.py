@@ -23,37 +23,47 @@ SEEK_SEARCH = "https://www.seek.com.au/jobs"
 
 
 def _fetch_html(url: str) -> str | None:
-    """Render a SEEK page with Scrapling's stealth fetcher and return its HTML."""
-    from scrapling.fetchers import StealthyFetcher
+    """Fetch a SEEK page using Scrapling's lightweight curl_cffi engine.
 
-    page = StealthyFetcher.fetch(
-        url,
-        headless=True,
-        network_idle=True,
-        timeout=60000,
-    )
-    if page is None:
-        return None
-    status = getattr(page, "status", 200) or 200
-    if status >= 400:
-        log.warning(f"   ↳ SEEK fetch status {status} for {url}")
-        return None
-    # Scrapling Adaptor exposes the rendered HTML; fall back defensively.
-    return (
-        getattr(page, "html_content", None)
-        or getattr(page, "body", None)
-        or str(page)
-    )
+    SEEK's __NEXT_DATA__ JSON is server-rendered into the HTML, so we don't need
+    a full browser — we just need a request that survives the bot/TLS check.
+    curl_cffi impersonates a real Chrome's TLS fingerprint, which gets past the
+    protection that blocked the old plain-requests scraper.
+
+    Primary path is Scrapling's `Fetcher`; if its API differs across versions we
+    fall back to curl_cffi directly (the same engine). Returns None on failure.
+    """
+    # Primary: Scrapling's Fetcher (built on curl_cffi).
+    try:
+        from scrapling.fetchers import Fetcher
+        page = Fetcher.get(url, stealthy_headers=True, timeout=30)
+        status = getattr(page, "status", 200) or 200
+        if status < 400:
+            html = (
+                getattr(page, "html_content", None)
+                or getattr(page, "body", None)
+                or str(page)
+            )
+            if html and "__NEXT_DATA__" in html:
+                return html
+    except Exception as e:  # noqa: BLE001
+        log.info(f"   ↳ Scrapling Fetcher unavailable ({e}) — using curl_cffi")
+
+    # Fallback: curl_cffi directly with Chrome impersonation.
+    try:
+        from curl_cffi import requests as cffi
+        resp = cffi.get(url, impersonate="chrome", timeout=30)
+        if resp.status_code < 400:
+            return resp.text
+        log.warning(f"   ↳ SEEK fetch status {resp.status_code} for {url}")
+    except Exception as e:  # noqa: BLE001
+        log.warning(f"   ↳ SEEK fetch error: {e}")
+    return None
 
 
 def scrape_seek(query: str, location: str = "All Australia", country: str = "AU",
                 max_pages: int = 3) -> list[dict]:
-    """Scrape SEEK for one query via Scrapling. Returns [] on any problem."""
-    try:
-        import scrapling  # noqa: F401
-    except ImportError:
-        log.warning("   ↳ SEEK skipped — Scrapling not installed")
-        return []
+    """Scrape SEEK for one query via Scrapling/curl_cffi. Returns [] on problems."""
     try:
         from bs4 import BeautifulSoup
     except ImportError:
