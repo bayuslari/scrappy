@@ -1,9 +1,7 @@
 # Dependencies for the standalone SEEK scraper (separate workflow).
 # Kept apart from requirements.txt so the main scraper never installs this stack.
 # curl_cffi powers the TLS-impersonation fetch that gets past SEEK's bot check
-# (no full browser needed — __NEXT_DATA__ is server-rendered into the HTML).
-scrapling
+# while calling its JSON search API directly (no HTML/browser needed).
 curl_cffi
-beautifulsoup4
 supabase
 python-dotenv
