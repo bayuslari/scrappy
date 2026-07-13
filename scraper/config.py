@@ -61,6 +61,13 @@ COUNTRIES = {
         "currency": "MYR",
         "locations": ["Kuala Lumpur", "Remote, Malaysia"],
     },
+    "AE": {
+        "jobspy_country": "United Arab Emirates",
+        "adzuna_code": None,    # Adzuna doesn't cover the UAE → JobSpy only
+        "seek": False,
+        "currency": "AED",
+        "locations": ["Dubai", "Abu Dhabi", "Remote, UAE"],
+    },
 }
 
 # ── Limits / politeness ───────────────────────────────────────────────────────
