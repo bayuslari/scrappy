@@ -106,11 +106,33 @@ def main() -> int:
     if not adzuna_configured():
         log.info("Adzuna not configured (no API key) — using JobSpy + SEEK only.")
 
-    # Each batch: (label, raw rows). Process + upload one at a time.
-    batches = [(code, lambda c=code, cfg=cfg: collect_country(c, cfg))
-               for code, cfg in COUNTRIES.items()]
-    if REMOTE_BOARDS:
-        batches.append(("remote", collect_remote_boards))
+    # Optional target argument lets the workflow run one country (or the remote
+    # boards) per parallel matrix job, so wall-clock stays well under the
+    # timeout no matter how many countries we add:
+    #   python main.py           → everything (default, local runs)
+    #   python main.py AE         → just that country
+    #   python main.py remote     → just the remote boards
+    target = (sys.argv[1] if len(sys.argv) > 1 else "all").strip().lower()
+
+    all_country_batches = [
+        (code, lambda c=code, cfg=cfg: collect_country(c, cfg))
+        for code, cfg in COUNTRIES.items()
+    ]
+    remote_batch = [("remote", collect_remote_boards)] if REMOTE_BOARDS else []
+
+    if target == "all":
+        batches = all_country_batches + remote_batch
+    elif target == "remote":
+        batches = remote_batch
+    elif target.upper() in COUNTRIES:
+        code = target.upper()
+        batches = [(code, lambda: collect_country(code, COUNTRIES[code]))]
+    else:
+        log.error(f"Unknown target '{sys.argv[1]}'. Use a country code "
+                  f"({', '.join(COUNTRIES)}), 'remote', or nothing for all.")
+        return 1
+
+    log.info(f"Target: {target} → running {[b[0] for b in batches]}")
 
     total_uploaded = 0
     sponsor_totals: Counter = Counter()
