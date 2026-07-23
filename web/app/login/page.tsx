@@ -29,10 +29,15 @@ function LoginForm() {
     setError(null);
 
     const supabase = createClient();
+    // Prefer the canonical site URL so the magic link always points at the real
+    // domain, not whatever origin the browser happens to be on.
+    const base =
+      process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
+      window.location.origin;
     const { error } = await supabase.auth.signInWithOtp({
       email,
       options: {
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        emailRedirectTo: `${base}/auth/callback`,
       },
     });
 

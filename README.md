@@ -43,9 +43,16 @@ Python scraper (GitHub Actions cron, every 12h)
    - `Project URL` → `SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_URL`
    - `anon` key → `NEXT_PUBLIC_SUPABASE_ANON_KEY` (web app)
    - `service_role` key → `SUPABASE_SERVICE_KEY` (scraper only — keep secret)
-4. **Authentication → Providers → Email**: enable, with magic link. Add your
-   Vercel URL (and `http://localhost:3000`) under **URL Configuration →
-   Redirect URLs**, e.g. `https://your-app.vercel.app/auth/callback`.
+4. **Authentication → Providers → Email**: enable, with magic link. Then, under
+   **Authentication → URL Configuration** (this is what decides where the login
+   link lands — get it wrong and it bounces to `localhost:3000`):
+   - **Site URL** → your real deployed URL, e.g. `https://scrappy.example.com`
+     (NOT `http://localhost:3000`). Supabase falls back to this whenever the
+     magic link's redirect target isn't in the allowlist below.
+   - **Redirect URLs** → add `https://scrappy.example.com/**` (and
+     `http://localhost:3000/**` for local dev).
+   - Also set `NEXT_PUBLIC_SITE_URL` in Vercel to the same public URL, then
+     redeploy, so the app always builds the magic link with your real domain.
 5. **Lock it down (important — it's a private tool):** magic-link lets anyone
    request a sign-in link for their *own* email, so you must restrict access:
    - **Authentication → Sign In / Providers → disable "Allow new users to sign
@@ -99,6 +106,9 @@ Deploy to a free Vercel subdomain:
 2. Set **Root Directory = `web`**.
 3. Add env vars:
    - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `NEXT_PUBLIC_SITE_URL` — your canonical public URL (e.g.
+     `https://scrappy.example.com`). Ensures the magic link redirects to your
+     real domain instead of `localhost:3000`.
    - `ALLOWED_EMAILS` — comma-separated emails allowed to log in (e.g. just
      yours). Bounces anyone else to the login page even if they authenticate.
 4. Deploy. The dashboard reads **live** from Supabase, so every scrape run
